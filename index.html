@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آية الكريسماس | اجتماع اسرة داود النبى الجامعية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'Tajawal', 'Tahoma', 'Arial', 'sans-serif'],
+                        tajawal: ['Tajawal', 'Cairo', 'Tahoma', 'sans-serif'],
+                        amiri: ['Amiri', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', 'Tahoma', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #fffdf9 0%, #fef2f2 45%, #f0fdf4 100%);
+            color: #1c1917;
+            overflow-x: hidden;
+        }
+        #snowOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+        .snowflake {
+            position: absolute; top: -10%;
+            color: rgba(255, 255, 255, 0.92);
+            text-shadow: 0 0 6px rgba(185, 28, 28, 0.16), 0 0 10px rgba(217, 119, 6, 0.18);
+            user-select: none; animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.85; }
+            100% { transform: translateY(110vh) translateX(25px) rotate(360deg); opacity: 0; }
+        }
+        .festive-stripe {
+            background: repeating-linear-gradient(45deg,
+                #b91c1c, #b91c1c 16px, #fffbeb 16px, #fffbeb 24px,
+                #166534 24px, #166534 40px, #fffbeb 40px, #fffbeb 48px);
+            height: 6px;
+        }
+        .glass-card { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); }
+        #verseCanvas {
+            max-width: 100%; height: auto; border-radius: 1.25rem;
+            box-shadow: 0 25px 40px -12px rgba(185, 28, 28, 0.22), 0 10px 20px -8px rgba(22, 101, 52, 0.15);
+        }
+        .tpl-strip::-webkit-scrollbar { height: 7px; }
+        .tpl-strip::-webkit-scrollbar-track { background: #fef3c7; border-radius: 999px; }
+        .tpl-strip::-webkit-scrollbar-thumb { background: #b91c1c; border-radius: 999px; }
+
+        @media print {
+            body { background: #ffffff !important; }
+            #snowOverlay, .festive-stripe, header, footer, #viewCard,
+            #adminConfigCards, #toast, .no-print { display: none !important; }
+            #viewAdmin { display: block !important; padding: 0 !important; margin: 0 !important; }
+            #qrPosterCard {
+                display: flex !important; flex-direction: column !important;
+                align-items: center !important; justify-content: center !important;
+                border: 4px dashed #b91c1c !important; border-radius: 28px !important;
+                padding: 40px 24px !important; margin: 20px auto !important;
+                max-width: 600px !important; box-shadow: none !important;
+                background: #fffbeb !important; text-align: center !important;
+            }
+            #qrPosterTitle { display: block !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative">
+
+    <div id="snowOverlay" aria-hidden="true"></div>
+    <div class="festive-stripe w-full relative z-30"></div>
+
+    <header class="glass-card border-b border-amber-200/80 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-700 via-red-600 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-red-200 text-xl">🎄</div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl text-red-900 leading-tight flex items-center gap-1.5">
+                        آية الكريسماس <span class="text-amber-500 text-sm">✨</span>
+                    </h1>
+                    <p id="headerMeta" class="text-xs text-emerald-800 font-semibold">جاري التحميل...</p>
+                </div>
+            </div>
+            <div class="flex bg-amber-50 border border-amber-200/80 p-1 rounded-xl">
+                <button id="tabCardBtn" onclick="switchTab('card')" class="px-4 py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-red-700 to-red-600 text-white shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="gift" class="w-4 h-4"></i><span>كارت الآية</span>
+                </button>
+                <button id="tabAdminBtn" onclick="switchTab('admin')" class="px-4 py-2 rounded-lg text-sm font-bold transition-all text-emerald-900 hover:bg-white/80 flex items-center gap-1.5">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i><span>إعداد الاجتماع والـ QR</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 relative z-10 flex flex-col">
+
+        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-950 text-amber-50 border border-amber-400/60 px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold flex items-center gap-2.5">
+            <span class="text-lg">🎄</span><span id="toastMsg">تم بنجاح</span>
+        </div>
+
+        <!-- ============ تبويب الشباب ============ -->
+        <section id="viewCard" class="flex-1 flex flex-col items-center justify-center">
+
+            <div id="nameEntryBox" class="w-full max-w-md glass-card rounded-3xl border border-amber-200 shadow-xl p-6 sm:p-8 text-center">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-3xl bg-gradient-to-br from-red-100 to-amber-100 border border-red-200 flex items-center justify-center text-4xl shadow-inner">🎅</div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-800 text-xs font-extrabold mb-2">
+                    <span>✨</span><span id="entryMetaBadge">جاري التحميل...</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-emerald-950 mb-2">كل سنة وأنت طيب!</h2>
+                <p class="text-stone-600 text-sm mb-6 leading-relaxed">
+                    اكتب اسمك بالأسفل لتظهر لك آية عشوائية على تصميم كريسماس مبهج.
+                </p>
+                <form onsubmit="handleGenerateVerse(event)" class="space-y-4">
+                    <div>
+                        <label for="youthNameInput" class="sr-only">اكتب اسمك هنا</label>
+                        <input type="text" id="youthNameInput" placeholder="اكتب اسمك هنا..." required
+                            class="w-full px-5 py-4 rounded-2xl border-2 border-amber-200 focus:border-red-600 focus:ring-4 focus:ring-red-100 outline-none text-center text-lg font-bold text-stone-800 bg-white transition-all shadow-sm">
+                    </div>
+                    <button type="submit"
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-red-700 via-red-600 to-rose-700 hover:from-red-800 hover:to-rose-800 active:scale-[0.98] text-white font-extrabold text-lg shadow-xl shadow-red-200 transition-all flex items-center justify-center gap-2 border border-red-500/40">
+                        <span>🎁</span><span>طلعلي آيتي</span>
+                    </button>
+                </form>
+            </div>
+
+            <div id="cardResultBox" class="hidden w-full flex flex-col items-center">
+                <div class="text-center mb-4 max-w-xl">
+                    <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-extrabold mb-2 shadow-sm">
+                        <span>🎄</span><span id="resultGreeting">رسالتك الخاصة جاهزة!</span><span>⭐</span>
+                    </div>
+                    <p id="currentTemplateLabel" class="text-stone-600 text-xs sm:text-sm font-bold"></p>
+                </div>
+
+                <div class="w-full max-w-[430px] mb-5">
+                    <canvas id="verseCanvas" width="1080" height="1350"></canvas>
+                </div>
+
+                <div class="w-full max-w-[430px] flex flex-col gap-3">
+                    <button onclick="downloadCard()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-red-700 via-red-600 to-rose-700 hover:from-red-800 hover:to-rose-800 active:scale-[0.98] text-white font-extrabold text-base shadow-xl shadow-red-200 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-5 h-5"></i><span>حفظ الصورة (PNG)</span>
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="pickRandomVerseAndTemplate()" class="py-3 px-4 rounded-xl bg-white hover:bg-amber-50 border border-amber-300 text-emerald-950 font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]">
+                            <i data-lucide="shuffle" class="w-4 h-4 text-red-600"></i><span>آية وتصميم جديد</span>
+                        </button>
+                        <button onclick="resetToNameInput()" class="py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-950 font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]">
+                            <i data-lucide="user-plus" class="w-4 h-4 text-emerald-700"></i><span>اسم جديد</span>
+                        </button>
+                    </div>
+
+                    <div class="glass-card rounded-2xl border border-amber-200/80 p-3.5 mt-1">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-extrabold text-emerald-950 flex items-center gap-1.5">
+                                <i data-lucide="palette" class="w-4 h-4 text-red-600"></i>
+                                <span id="tplBrowserTitle">اختر التصميم</span>
+                            </span>
+                            <button onclick="toggleGridView()" id="toggleGridBtn" class="text-[11px] font-bold text-red-700 hover:underline">عرض الكل</button>
+                        </div>
+                        <div id="templateStrip" class="tpl-strip flex gap-2 overflow-x-auto pb-2"></div>
+                        <div id="templateGrid" class="hidden grid-cols-2 sm:grid-cols-3 gap-2 max-h-64 overflow-y-auto pt-1"></div>
+                    </div>
+
+                    <div class="mt-1 p-3.5 rounded-xl bg-amber-50/90 border border-amber-300/60 flex items-start gap-2.5 text-amber-950 text-xs leading-relaxed">
+                        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+                        <p><strong>ملاحظة للحفظ:</strong> لو فتحت الرابط من داخل واتساب ولم يبدأ التحميل، اضغط <strong>مطوّلاً على الصورة</strong> لحفظها، أو افتح الصفحة في <strong>Chrome / Safari</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ تبويب المنظم ============ -->
+        <section id="viewAdmin" class="hidden space-y-6">
+
+            <div id="adminConfigCards" class="space-y-6">
+                <div class="glass-card rounded-3xl border border-amber-200 shadow-md p-5 sm:p-6">
+                    <div class="flex items-center gap-3 mb-4 pb-3 border-b border-amber-100">
+                        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-800 flex items-center justify-center text-lg">⛪</div>
+                        <div>
+                            <h2 class="font-extrabold text-emerald-950 text-lg">بيانات الاجتماع والكنيسة</h2>
+                            <p class="text-xs text-stone-500">تظهر على كل كارت كريسماس</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="meetingNameInput" class="block text-xs font-extrabold text-stone-700 mb-1.5">اسم الاجتماع</label>
+                            <input type="text" id="meetingNameInput" placeholder="اجتماع الشباب"
+                                class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-red-500 outline-none text-sm font-bold bg-white">
+                        </div>
+                        <div>
+                            <label for="churchNameInput" class="block text-xs font-extrabold text-stone-700 mb-1.5">اسم الكنيسة</label>
+                            <input type="text" id="churchNameInput" placeholder="كنيسة..."
+                                class="w-full px-4 py-3 rounded-xl border border-amber-200 focus:border-emerald-600 outline-none text-sm font-bold bg-white">
+                        </div>
+                    </div>
+                    <button onclick="saveMeetingMeta()" class="py-2.5 px-6 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="check" class="w-4 h-4"></i><span>حفظ اسم الاجتماع والكنيسة</span>
+                    </button>
+                </div>
+
+                <div class="glass-card rounded-3xl border border-amber-200 shadow-md p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-amber-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg">📖</div>
+                            <div>
+                                <h2 class="font-extrabold text-emerald-950 text-lg">قائمة الآيات</h2>
+                                <p class="text-xs text-stone-500">آية واحدة في كل سطر</p>
+                            </div>
+                        </div>
+                        <span id="versesCountBadge" class="px-3.5 py-1.5 rounded-full bg-red-100 border border-red-200 text-red-800 text-xs font-extrabold">عدد الآيات: 0</span>
+                    </div>
+                    <textarea id="versesTextarea" oninput="updateLiveVerseCount()" rows="9"
+                        placeholder="اكتب كل آية في سطر منفصل..."
+                        class="w-full px-4 py-3 rounded-2xl border border-amber-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm leading-relaxed bg-white resize-y mb-4"></textarea>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="saveVersesList()" class="py-2.5 px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]">
+                            <i data-lucide="save" class="w-4 h-4"></i><span>حفظ الآيات</span>
+                        </button>
+                        <button onclick="restoreDefaultVerses()" class="py-2.5 px-5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-bold text-sm flex items-center gap-2 transition-all">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>استعادة الافتراضية</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم نشر الإعدادات -->
+            <div class="glass-card rounded-3xl border border-emerald-200 shadow-md p-5 sm:p-6">
+                <div class="flex items-center gap-3 mb-4 pb-3 border-b border-emerald-100">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg">🚀</div>
+                    <div>
+                        <h2 class="font-extrabold text-emerald-950 text-lg">نشر الإعدادات للشباب</h2>
+                        <p class="text-xs text-stone-500">عشان كل الشباب يشوفوا نفس الآيات واسم الاجتماع</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="generateFullConfigLink()" class="w-full py-3 px-5 rounded-xl bg-gradient-to-l from-emerald-700 to-emerald-600 hover:from-emerald-800 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="link" class="w-4 h-4"></i>
+                        <span>🔗 توليد رابط كامل (به الإعدادات + الآيات) ونسخه</span>
+                    </button>
+                    <p class="text-[11px] text-stone-500 leading-relaxed">
+                        الرابط ده هيتحط في الـ QR Code تلقائياً. لما أي شاب يفتحه، هيلاقي نفس الإعدادات والآيات اللي عندك.
+                    </p>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+                        <strong>⚠️ ملاحظة:</strong> لو الآيات كتيرة جداً (100+)، الرابط هيكون طويل والـ QR مش هيستحمل.
+                        في الحالة دي استخدم <strong>config.json</strong> (شوف التعليمات تحت).
+                    </div>
+                </div>
+            </div>
+
+            <!-- بوستر QR -->
+            <div id="qrPosterCard" class="glass-card rounded-3xl border border-amber-200 shadow-md p-6 sm:p-8 flex flex-col items-center text-center">
+                <div id="qrPosterTitle" class="hidden mb-4">
+                    <div class="text-4xl mb-2">🎅 🎄 ✨</div>
+                    <h2 class="text-3xl font-extrabold text-red-800 mb-1">آية الكريسماس لك!</h2>
+                    <p id="printMetaText" class="text-lg font-bold text-emerald-800">اجتماع الشباب</p>
+                </div>
+
+                <div class="no-print w-full max-w-lg mb-5">
+                    <h2 class="font-extrabold text-emerald-950 text-xl mb-1 flex items-center justify-center gap-2">
+                        <span>📱</span><span>الـ QR Code للاجتماع</span>
+                    </h2>
+                    <p class="text-xs text-stone-500 mb-4">امسح الكود → اكتب اسمك → احفظ آيتك</p>
+
+                    <label for="baseUrlInput" class="block text-xs font-bold text-stone-700 mb-1.5 text-right">رابط الصفحة (Base URL):</label>
+                    <div class="flex gap-2 mb-3">
+                        <input type="text" id="baseUrlInput" dir="ltr" placeholder="https://username.github.io/christmas-verse/"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-amber-200 focus:border-red-500 outline-none text-xs font-mono text-left bg-white">
+                        <button onclick="renderSingleQR(false)" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-xs shrink-0 transition-colors">تحديث</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/80 border border-amber-200/70 rounded-xl px-3.5 py-2.5 text-xs">
+                        <label class="flex items-center gap-2 font-bold text-stone-700 cursor-pointer">
+                            <input type="checkbox" id="includeMetaInQr" checked onchange="renderSingleQR(false)" class="rounded accent-red-700">
+                            <span>تضمين الإعدادات في الرابط (#cfg)</span>
+                        </label>
+                        <button onclick="copyShareLink()" class="text-emerald-800 font-extrabold hover:underline">نسخ الرابط</button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-3xl border-4 border-amber-300 shadow-lg mb-5 inline-flex items-center justify-center min-w-[280px] min-h-[280px]">
+                    <div id="singleQrContainer"></div>
+                </div>
+
+                <p class="hidden print:block text-sm font-bold text-stone-600 mt-2">امسح الكود • اكتب اسمك • احفظ آيتك</p>
+
+                <div class="no-print flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="downloadSingleQR()" class="py-3 px-6 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="download" class="w-4 h-4"></i><span>تحميل الـ QR (PNG)</span>
+                    </button>
+                    <button onclick="window.print()" class="py-3 px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-sm flex items-center gap-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="printer" class="w-4 h-4"></i><span>طباعة البوستر</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-5 text-center text-xs text-stone-500 relative z-10">
+        🎄 اجتماع الشباب • آية الكريسماس ✨
+    </footer>
+
+    <script>
+        // ==========================================================
+        // 1. الآيات الافتراضية
+        // ==========================================================
+        const DEFAULT_VERSES = [
+            "المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة (لوقا ٢: ١٤)",
+            "ها أنا أبشركم بفرح عظيم يكون لجميع الشعب (لوقا ٢: ١٠)",
+            "لأنه يولد لنا ولد ونعطى ابناً، وتكون الرياسة على كتفه، ويدعى اسمه عجيباً، مشيراً، إلهاً قديراً، أباً أبدياً، رئيس السلام (إشعياء ٩: ٦)",
+            "الشعب السالك في الظلمة أبصر نوراً عظيماً. الجالسون في أرض ظلال الموت أشرق عليهم نور (إشعياء ٩: ٢)",
+            "هوذا العذراء تحبل وتلد ابناً، ويدعون اسمه عمانوئيل الذي تفسيره: الله معنا (متى ١: ٢٣)",
+            "النور يضيء في الظلمة، والظلمة لم تدركه (يوحنا ١: ٥)",
+            "كللت السنة بجودك، وآثارك تقطر دسماً (مزمور ٦٥: ١١)",
+            "لأني عرفت الأفكار التي أنا مفتكر بها عنكم، يقول الرب، أفكار سلام لا شر، لأعطيكم آخرة ورجاء (إرميا ٢٩: ١١)",
+            "سلاماً أترك لكم. سلامي أعطيكم. ليس كما يعطي العالم أعطيكم أنا. لا تضطرب قلوبكم ولا ترهب (يوحنا ١٤: ٢٧)",
+            "أستطيع كل شيء في المسيح الذي يقويني (فيلبي ٤: ١٣)",
+            "لا تخف لأني معك. لا تتلفت لأني إلهك. قد أيدتك وأعنتك (إشعياء ٤١: ١٠)",
+            "الرب نوري وخلاصي، ممن أخاف؟ الرب حصن حياتي، ممن أرتعب؟ (مزمور ٢٧: ١)",
+            "توكل على الرب بكل قلبك وعلى فهمك لا تعتمد. في كل طرقك اعرفه وهو يقوم سبلك (أمثال ٣: ٥-٦)",
+            "ملقين كل همكم عليه، لأنه هو يعتني بكم (١ بطرس ٥: ٧)",
+            "أما منتظرو الرب فيجددون قوة. يرفعون أجنحة كالنسور. يركضون ولا يتعبون، يمشون ولا يعيون (إشعياء ٤٠: ٣١)",
+            "الرب يباركك ويحرسك. يضيء الرب بوجهه عليك ويرحمك (العدد ٦: ٢٤-٢٥)",
+            "أعطني يا ابني قلبك ولتلاحظ عيناك طرقي (أمثال ٢٣: ٢٦)",
+            "افرحوا في الرب كل حين، وأقول أيضاً افرحوا (فيلبي ٤: ٤)",
+            "لأنه هكذا أحب الله العالم حتى بذل ابنه الوحيد، لكي لا يهلك كل من يؤمن به بل تكون له الحياة الأبدية (يوحنا ٣: ١٦)",
+            "تعالوا إلي يا جميع المتعبين والثقيلي الأحمال وأنا أريحكم (متى ١١: ٢٨)",
+            "إن كان الله معنا، فمن علينا؟ (رومية ٨: ٣١)",
+            "كونوا أقوياء وتشجعوا، لا تخافوا ولا ترهبوا (تثنية ٣١: ٦)",
+            "مبارك الآتي باسم الرب (مزمور ١١٨: ٢٦)",
+            "فرحاً أبتهج بالرب، تبتهج نفسي بإلهي (إشعياء ٦١: ١٠)"
+        ];
+
+        const STORAGE_VERSES_KEY = 'christmas_verses_list_v2';
+        const STORAGE_META_KEY = 'christmas_meeting_meta_v1';
+
+        // ==========================================================
+        // 2. القوالب (20 تصميم)
+        // ==========================================================
+        const TEMPLATES = [
+            { id: 0, name: 'بابا نويل الكلاسيكي', category: 'بابا نويل', badge: '🎅', bg1: '#dc2626', bg2: '#580d0d', accent: '#fbbf24', tagBg: '#fef3c7', tagText: '#991b1b', nameColor: '#fde68a', verseColor: '#ffffff', footerColor: '#fde68a', motif: 'santaHat' },
+            { id: 1, name: 'مزلجة الليل', category: 'بابا نويل', badge: '🛷', bg1: '#1e1b4b', bg2: '#090d16', accent: '#f87171', tagBg: '#fee2e2', tagText: '#991b1b', nameColor: '#fca5a5', verseColor: '#ffffff', footerColor: '#cbd5e1', motif: 'sleigh' },
+            { id: 2, name: 'كيس الهدايا', category: 'بابا نويل', badge: '🎁', bg1: '#991b1b', bg2: '#450a0a', accent: '#fde047', tagBg: '#fef08a', tagText: '#7f1d1d', nameColor: '#fef08a', verseColor: '#fffbeb', footerColor: '#fecaca', motif: 'gifts' },
+            { id: 3, name: 'إطار بابا نويل', category: 'بابا نويل', badge: '❤️', bg1: '#fff5f5', bg2: '#ffe4e6', accent: '#dc2626', tagBg: '#dc2626', tagText: '#ffffff', nameColor: '#991b1b', verseColor: '#1f2937', footerColor: '#9f1239', motif: 'santaFrame' },
+            { id: 4, name: 'صنوبر ذهبي', category: 'الأشجار', badge: '🎄', bg1: '#166534', bg2: '#052e16', accent: '#f59e0b', tagBg: 'rgba(251,191,36,0.22)', tagText: '#fef08a', nameColor: '#fde68a', verseColor: '#f8fafc', footerColor: '#a7f3d0', motif: 'treeGold' },
+            { id: 5, name: 'عصا الحلوى', category: 'الأشجار', badge: '🍬', bg1: '#fef2f2', bg2: '#dcfce7', accent: '#dc2626', tagBg: '#166534', tagText: '#ffffff', nameColor: '#b91c1c', verseColor: '#14532d', footerColor: '#166534', motif: 'candyTree' },
+            { id: 6, name: 'غابة الثلج', category: 'الأشجار', badge: '🌲', bg1: '#0f766e', bg2: '#042f2e', accent: '#99f6e4', tagBg: '#ccfbf1', tagText: '#134e4a', nameColor: '#99f6e4', verseColor: '#ffffff', footerColor: '#5eead4', motif: 'snowForest' },
+            { id: 7, name: 'ضوء النجوم', category: 'الأشجار', badge: '⭐', bg1: '#064e3b', bg2: '#022c22', accent: '#fde047', tagBg: '#fef08a', tagText: '#064e3b', nameColor: '#fde047', verseColor: '#ffffff', footerColor: '#6ee7b7', motif: 'starTree' },
+            { id: 8, name: 'شفق القطب', category: 'الشتاء', badge: '🌌', bg1: '#1d4ed8', bg2: '#090d16', accent: '#34d399', tagBg: 'rgba(52,211,153,0.2)', tagText: '#a7f3d0', nameColor: '#6ee7b7', verseColor: '#ffffff', footerColor: '#93c5fd', motif: 'aurora' },
+            { id: 9, name: 'صقيع أزرق', category: 'الشتاء', badge: '❄️', bg1: '#e0f2fe', bg2: '#bae6fd', accent: '#0284c7', tagBg: '#0369a1', tagText: '#ffffff', nameColor: '#0c4a6e', verseColor: '#0f172a', footerColor: '#0369a1', motif: 'frost' },
+            { id: 10, name: 'دفء الكوخ', category: 'الشتاء', badge: '🏡', bg1: '#7c2d12', bg2: '#29150e', accent: '#fdba74', tagBg: '#ffedd5', tagText: '#7c2d12', nameColor: '#fed7aa', verseColor: '#fff7ed', footerColor: '#fdba74', motif: 'cabin' },
+            { id: 11, name: 'قوس الثلج', category: 'الشتاء', badge: '❅', bg1: '#1e3a8a', bg2: '#0f172a', accent: '#7dd3fc', tagBg: 'rgba(125,211,252,0.2)', tagText: '#e0f2fe', nameColor: '#bae6fd', verseColor: '#ffffff', footerColor: '#93c5fd', motif: 'arch' },
+            { id: 12, name: 'كريمي ملكي', category: 'كلاسيكي', badge: '👑', bg1: '#fffbeb', bg2: '#f5ead6', accent: '#b45309', tagBg: '#991b1b', tagText: '#fef3c7', nameColor: '#14532d', verseColor: '#451a03', footerColor: '#78350f', motif: 'royal' },
+            { id: 13, name: 'أجراس وشرائط', category: 'كلاسيكي', badge: '🔔', bg1: '#fef9e7', bg2: '#fde68a', accent: '#d97706', tagBg: '#7f1d1d', tagText: '#fef3c7', nameColor: '#92400e', verseColor: '#1c1917', footerColor: '#92400e', motif: 'bells' },
+            { id: 14, name: 'إكليل الغار', category: 'كلاسيكي', badge: '🌿', bg1: '#f0fdf4', bg2: '#dcfce7', accent: '#15803d', tagBg: '#14532d', tagText: '#fef9c3', nameColor: '#14532d', verseColor: '#1f2937', footerColor: '#166534', motif: 'wreath' },
+            { id: 15, name: 'ضوء الشموع', category: 'كلاسيكي', badge: '🕯️', bg1: '#451a03', bg2: '#1c0a00', accent: '#fbbf24', tagBg: '#fef3c7', tagText: '#78350f', nameColor: '#fde68a', verseColor: '#fffbeb', footerColor: '#fcd34d', motif: 'candles' },
+            { id: 16, name: 'بسكويت الزنجبيل', category: 'عصري', badge: '🍪', bg1: '#92400e', bg2: '#451a03', accent: '#fde68a', tagBg: '#fef3c7', tagText: '#78350f', nameColor: '#fef3c7', verseColor: '#ffffff', footerColor: '#fde68a', motif: 'ginger' },
+            { id: 17, name: 'بهجة الرنة', category: 'عصري', badge: '🦌', bg1: '#b45309', bg2: '#78350f', accent: '#fef08a', tagBg: '#14532d', tagText: '#fef08a', nameColor: '#fef9c3', verseColor: '#ffffff', footerColor: '#fef08a', motif: 'reindeer' },
+            { id: 18, name: 'شبكة الزينة', category: 'عصري', badge: '🪩', bg1: '#312e81', bg2: '#1e1b4b', accent: '#f472b6', tagBg: '#fdf2f8', tagText: '#831843', nameColor: '#f9a8d4', verseColor: '#ffffff', footerColor: '#c4b5fd', motif: 'ornaments' },
+            { id: 19, name: 'نعناع العيد', category: 'عصري', badge: '🍃', bg1: '#ecfdf5', bg2: '#a7f3d0', accent: '#059669', tagBg: '#065f46', tagText: '#ecfdf5', nameColor: '#064e3b', verseColor: '#0f172a', footerColor: '#047857', motif: 'mint' }
+        ];
+
+        let state = {
+            verses: [],
+            meetingName: 'اجتماع الشباب',
+            churchName: 'كنيسة الميلاد',
+            currentName: '',
+            currentVerse: '',
+            currentTemplate: 0,
+            gridExpanded: false
+        };
+
+        // ==========================================================
+        // 3. التهيئة — الترتيب مهم: config.json أولاً ثم #cfg ثم localStorage
+        // ==========================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+            createSnowfall();
+            loadMetaFromStorage();
+            loadVersesFromStorage();
+            await loadRemoteConfig();      // ✅ الأولوية القصوى: config.json
+            applyUrlConfigIfPresent();     // ✅ ثم #cfg في الرابط
+            syncMetaUI();
+            buildTemplateBrowser();
+
+            const currentBaseUrl = window.location.href.split('?')[0].split('#')[0];
+            document.getElementById('baseUrlInput').value = currentBaseUrl;
+            renderSingleQR(false);
+
+            const params = new URLSearchParams(window.location.search);
+            const urlName = params.get('name');
+            if (urlName && urlName.trim() !== '') {
+                document.getElementById('youthNameInput').value = urlName.trim();
+                generateForName(urlName.trim());
+            }
+        });
+
+        // ✅ تحميل الإعدادات من config.json (لو موجود بجانب الصفحة)
+        async function loadRemoteConfig() {
+            try {
+                const res = await fetch('./config.json?_=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.meetingName) state.meetingName = String(data.meetingName).slice(0, 80);
+                if (data.churchName) state.churchName = String(data.churchName).slice(0, 100);
+                if (Array.isArray(data.verses) && data.verses.length > 0) {
+                    state.verses = data.verses;
+                    document.getElementById('versesTextarea').value = state.verses.join('\n');
+                    updateLiveVerseCount();
+                }
+                syncMetaUI();
+                console.log('✅ تم تحميل config.json');
+            } catch (e) {
+                console.log('ℹ️ لا يوجد config.json — استخدام الإعدادات المحلية');
+            }
+        }
+
+        function createSnowfall() {
+            const container = document.getElementById('snowOverlay');
+            const symbols = ['❄', '❅', '❆', '•'];
+            for (let i = 0; i < 24; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = symbols[i % symbols.length];
+                flake.style.left = `${Math.random() * 100}%`;
+                flake.style.fontSize = `${10 + Math.random() * 16}px`;
+                flake.style.animationDuration = `${9 + Math.random() * 12}s`;
+                flake.style.animationDelay = `${Math.random() * 8}s`;
+                container.appendChild(flake);
+            }
+        }
+
+        function loadMetaFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_META_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.meetingName) state.meetingName = parsed.meetingName;
+                    if (parsed.churchName) state.churchName = parsed.churchName;
+                }
+            } catch (e) {}
+        }
+
+        // ✅ دعم #cfg مع الآيات
+        function applyUrlConfigIfPresent() {
+            const hash = window.location.hash || '';
+            if (hash.startsWith('#cfg=')) {
+                try {
+                    const b64 = decodeURIComponent(hash.slice(5));
+                    const jsonStr = decodeURIComponent(escape(atob(b64)));
+                    const data = JSON.parse(jsonStr);
+                    if (data.m) state.meetingName = String(data.m).slice(0, 80);
+                    if (data.c) state.churchName = String(data.c).slice(0, 100);
+                    if (Array.isArray(data.v) && data.v.length > 0) {
+                        state.verses = data.v;
+                        document.getElementById('versesTextarea').value = state.verses.join('\n');
+                        updateLiveVerseCount();
+                    }
+                    syncMetaUI();
+                    console.log('✅ تم تحميل الإعدادات من الرابط');
+                } catch (e) { console.warn('cfg parse error', e); }
+            }
+        }
+
+        function syncMetaUI() {
+            const metaText = `${state.meetingName} • ${state.churchName}`;
+            document.getElementById('headerMeta').textContent = metaText;
+            document.getElementById('entryMetaBadge').textContent = metaText;
+            document.getElementById('printMetaText').textContent = metaText;
+            document.getElementById('meetingNameInput').value = state.meetingName;
+            document.getElementById('churchNameInput').value = state.churchName;
+        }
+
+        function saveMeetingMeta() {
+            const m = document.getElementById('meetingNameInput').value.trim() || 'اجتماع الشباب';
+            const c = document.getElementById('churchNameInput').value.trim() || 'كنيسة الميلاد';
+            state.meetingName = m;
+            state.churchName = c;
+            try { localStorage.setItem(STORAGE_META_KEY, JSON.stringify({ meetingName: m, churchName: c })); } catch (e) {}
+            syncMetaUI();
+            renderSingleQR(false);
+            if (state.currentName) drawCard();
+            showToast('تم حفظ اسم الاجتماع والكنيسة!');
+        }
+
+        function loadVersesFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_VERSES_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.verses = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [...DEFAULT_VERSES];
+                } else {
+                    state.verses = [...DEFAULT_VERSES];
+                }
+            } catch (e) { state.verses = [...DEFAULT_VERSES]; }
+            document.getElementById('versesTextarea').value = state.verses.join('\n');
+            updateLiveVerseCount();
+        }
+
+        function parseLines(raw) { return raw.split('\n').map(l => l.trim()).filter(Boolean); }
+
+        function updateLiveVerseCount() {
+            const lines = parseLines(document.getElementById('versesTextarea').value);
+            document.getElementById('versesCountBadge').textContent = `عدد الآيات: ${lines.length}`;
+        }
+
+        function saveVersesList() {
+            const lines = parseLines(document.getElementById('versesTextarea').value);
+            if (lines.length === 0) { showToast('أدخل آية واحدة على الأقل'); return; }
+            state.verses = lines;
+            try { localStorage.setItem(STORAGE_VERSES_KEY, JSON.stringify(state.verses)); } catch (e) {}
+            updateLiveVerseCount();
+            showToast(`تم حفظ ${state.verses.length} آية!`);
+        }
+
+        function restoreDefaultVerses() {
+            state.verses = [...DEFAULT_VERSES];
+            document.getElementById('versesTextarea').value = state.verses.join('\n');
+            try { localStorage.setItem(STORAGE_VERSES_KEY, JSON.stringify(state.verses)); } catch (e) {}
+            updateLiveVerseCount();
+            showToast(`تمت استعادة ${DEFAULT_VERSES.length} آية!`);
+        }
+
+        // ==========================================================
+        // 4. تدفق الشاب
+        // ==========================================================
+        function handleGenerateVerse(event) {
+            event.preventDefault();
+            const name = document.getElementById('youthNameInput').value.trim();
+            if (!name) { showToast('اكتب اسمك أولاً'); return; }
+            generateForName(name);
+        }
+
+        async function generateForName(name) {
+            state.currentName = name;
+            const list = state.verses.length > 0 ? state.verses : DEFAULT_VERSES;
+            state.currentVerse = list[Math.floor(Math.random() * list.length)];
+            state.currentTemplate = Math.floor(Math.random() * TEMPLATES.length);
+
+            document.getElementById('resultGreeting').textContent = `كل سنة وأنت طيب يا ${name}!`;
+            document.getElementById('nameEntryBox').classList.add('hidden');
+            document.getElementById('cardResultBox').classList.remove('hidden');
+
+            if (document.fonts && document.fonts.ready) await document.fonts.ready;
+            updateTemplateActiveUI();
+            drawCard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function pickRandomVerseAndTemplate() {
+            const list = state.verses.length > 0 ? state.verses : DEFAULT_VERSES;
+            let nextVerse = list[Math.floor(Math.random() * list.length)];
+            if (list.length > 1 && nextVerse === state.currentVerse) {
+                nextVerse = list[(list.indexOf(nextVerse) + 1) % list.length];
+            }
+            state.currentVerse = nextVerse;
+
+            let nextTpl = Math.floor(Math.random() * TEMPLATES.length);
+            if (nextTpl === state.currentTemplate) nextTpl = (nextTpl + 1) % TEMPLATES.length;
+            state.currentTemplate = nextTpl;
+
+            updateTemplateActiveUI();
+            drawCard();
+        }
+
+        function selectTemplate(id) { state.currentTemplate = id; updateTemplateActiveUI(); drawCard(); }
+
+        function resetToNameInput() {
+            document.getElementById('cardResultBox').classList.add('hidden');
+            document.getElementById('nameEntryBox').classList.remove('hidden');
+            document.getElementById('youthNameInput').value = '';
+            document.getElementById('youthNameInput').focus();
+        }
+
+        function buildTemplateBrowser() {
+            const strip = document.getElementById('templateStrip');
+            const grid = document.getElementById('templateGrid');
+            strip.innerHTML = ''; grid.innerHTML = '';
+            document.getElementById('tplBrowserTitle').textContent = `اختر التصميم (${TEMPLATES.length} تصميم)`;
+
+            TEMPLATES.forEach((tpl) => {
+                const makeBtn = (extraClass) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.tplId = tpl.id;
+                    btn.onclick = () => selectTemplate(tpl.id);
+                    btn.className = `tpl-item shrink-0 rounded-xl border p-2 text-right transition-all flex items-center gap-2 bg-white hover:bg-amber-50 ${extraClass}`;
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0" style="background: linear-gradient(135deg, ${tpl.bg1}, ${tpl.bg2})">${tpl.badge}</span>
+                        <div class="leading-tight">
+                            <div class="text-[11px] font-extrabold text-stone-800 whitespace-nowrap">${tpl.name}</div>
+                            <div class="text-[10px] text-stone-500">${tpl.category}</div>
+                        </div>`;
+                    return btn;
+                };
+                strip.appendChild(makeBtn('min-w-[138px] border-amber-200'));
+                grid.appendChild(makeBtn('w-full border-amber-200'));
+            });
+            updateTemplateActiveUI();
+        }
+
+        function toggleGridView() {
+            state.gridExpanded = !state.gridExpanded;
+            const strip = document.getElementById('templateStrip');
+            const grid = document.getElementById('templateGrid');
+            const btn = document.getElementById('toggleGridBtn');
+            if (state.gridExpanded) {
+                strip.classList.add('hidden');
+                grid.classList.remove('hidden'); grid.classList.add('grid');
+                btn.textContent = 'عرض شريط';
+            } else {
+                grid.classList.add('hidden'); grid.classList.remove('grid');
+                strip.classList.remove('hidden');
+                btn.textContent = 'عرض الكل';
+            }
+        }
+
+        function updateTemplateActiveUI() {
+            const tpl = TEMPLATES[state.currentTemplate] || TEMPLATES[0];
+            document.getElementById('currentTemplateLabel').textContent = `التصميم الحالي: ${tpl.badge} ${tpl.name} (${state.currentTemplate + 1} من ${TEMPLATES.length})`;
+            document.querySelectorAll('.tpl-item').forEach((el) => {
+                const active = Number(el.dataset.tplId) === state.currentTemplate;
+                el.classList.toggle('ring-2', active);
+                el.classList.toggle('ring-red-600', active);
+                el.classList.toggle('bg-red-50', active);
+            });
+        }
+
+        // ==========================================================
+        // 5. الرسم على Canvas
+        // ==========================================================
+        function drawCard() {
+            const canvas = document.getElementById('verseCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const tpl = TEMPLATES[state.currentTemplate] || TEMPLATES[0];
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'center';
+
+            const grad = ctx.createLinearGradient(0, 0, W * 0.25, H);
+            grad.addColorStop(0, tpl.bg1); grad.addColorStop(1, tpl.bg2);
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+            drawTemplateMotif(ctx, tpl, W, H);
+
+            ctx.strokeStyle = tpl.accent; ctx.globalAlpha = 0.55; ctx.lineWidth = 5;
+            roundRect(ctx, 52, 52, W - 104, H - 104, 40); ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            ctx.fillStyle = tpl.tagBg;
+            roundRect(ctx, W / 2 - 155, 255, 310, 60, 30); ctx.fill();
+            ctx.fillStyle = tpl.tagText;
+            ctx.font = 'bold 30px Cairo, Tajawal, sans-serif';
+            ctx.fillText('آية الكريسماس لك', W / 2, 296);
+
+            ctx.fillStyle = tpl.nameColor;
+            ctx.font = 'bold 56px Cairo, Tajawal, sans-serif';
+            ctx.fillText(`عزيزي ${state.currentName}`, W / 2, 415);
+
+            ctx.strokeStyle = tpl.accent; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(W / 2 - 95, 458); ctx.lineTo(W / 2 + 95, 458); ctx.stroke();
+
+            ctx.fillStyle = tpl.accent; ctx.globalAlpha = 0.38;
+            ctx.font = 'bold 120px Amiri, Georgia, serif';
+            ctx.fillText('«', W / 2, 560);
+            ctx.globalAlpha = 1;
+
+            ctx.fillStyle = tpl.verseColor;
+            ctx.font = 'bold 58px Amiri, Cairo, Georgia, serif';
+            wrapText(ctx, state.currentVerse, W / 2, 625, W - 210, 94);
+
+            ctx.fillStyle = tpl.footerColor;
+            ctx.font = '800 32px Cairo, Tajawal, sans-serif';
+            ctx.fillText(state.meetingName, W / 2, H - 155);
+            ctx.font = '600 26px Cairo, Tajawal, sans-serif';
+            ctx.globalAlpha = 0.9;
+            ctx.fillText(state.churchName, W / 2, H - 108);
+            ctx.globalAlpha = 1;
+        }
+
+        function drawTemplateMotif(ctx, tpl, W, H) {
+            const m = tpl.motif;
+            drawSparkles(ctx, W, H, tpl.accent, 18);
+
+            if (m === 'santaHat' || m === 'santaFrame') {
+                drawSantaHat(ctx, W / 2, 165, 1.0);
+                if (m === 'santaHat') drawSnowDrifts(ctx, W, H);
+            } else if (m === 'sleigh') {
+                drawCrescentMoon(ctx, 200, 175, 48, '#fde68a');
+                drawSleigh(ctx, W / 2 + 60, 175, 0.85);
+            } else if (m === 'gifts') {
+                drawGiftBox(ctx, 240, H - 255, 76, '#ef4444', '#fde047');
+                drawGiftBox(ctx, W - 240, H - 255, 76, '#16a34a', '#fef08a');
+            } else if (m === 'treeGold' || m === 'starTree' || m === 'candyTree') {
+                drawChristmasTree(ctx, W / 2, 185, 0.62, m === 'candyTree');
+            } else if (m === 'snowForest') {
+                drawChristmasTree(ctx, 220, 210, 0.45, false);
+                drawChristmasTree(ctx, W - 220, 210, 0.45, false);
+            } else if (m === 'aurora') {
+                const ag = ctx.createLinearGradient(0, 0, W, 360);
+                ag.addColorStop(0, 'rgba(52, 211, 153, 0.25)');
+                ag.addColorStop(0.5, 'rgba(56, 189, 248, 0.2)');
+                ag.addColorStop(1, 'rgba(168, 85, 247, 0.15)');
+                ctx.fillStyle = ag; ctx.fillRect(0, 0, W, 360);
+            } else if (m === 'frost' || m === 'arch') {
+                drawSnowflakeShape(ctx, 180, 180, 44, tpl.accent);
+                drawSnowflakeShape(ctx, W - 180, 180, 44, tpl.accent);
+            } else if (m === 'cabin') {
+                drawCabinGlow(ctx, W / 2, 165);
+            } else if (m === 'royal') {
+                drawStar(ctx, W / 2, 165, 5, 54, 24, '#d97706');
+            } else if (m === 'bells') {
+                drawBell(ctx, W / 2 - 55, 165, '#d97706', '#fef08a');
+                drawBell(ctx, W / 2 + 55, 165, '#b91c1c', '#fecaca');
+            } else if (m === 'wreath') {
+                drawWreath(ctx, W / 2, 165, 68);
+            } else if (m === 'candles') {
+                drawCandle(ctx, W / 2 - 80, 185);
+                drawCandle(ctx, W / 2 + 80, 185);
+            } else if (m === 'ginger') {
+                drawCookie(ctx, W / 2, 165, 56);
+            } else if (m === 'reindeer') {
+                drawReindeerNose(ctx, W / 2, 165);
+            } else if (m === 'ornaments') {
+                [220, 430, 650, 860].forEach((x, i) => {
+                    drawOrnamentBall(ctx, x, 130 + (i % 2) * 28, 34, ['#f472b6', '#38bdf8', '#facc15', '#34d399'][i]);
+                });
+            } else if (m === 'mint') {
+                drawHollySprig(ctx, 210, 175, 1.0);
+                drawHollySprig(ctx, W - 210, 175, 1.0);
+            }
+        }
+
+        function drawSantaHat(ctx, cx, cy, scale = 1) {
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.moveTo(-70, 22); ctx.quadraticCurveTo(-18, -88, 56, -64);
+            ctx.quadraticCurveTo(88, -50, 78, -12); ctx.quadraticCurveTo(28, -22, 70, 22);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            roundRect(ctx, -80, 8, 160, 30, 15); ctx.fill();
+            ctx.beginPath(); ctx.arc(82, -8, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawSleigh(ctx, cx, cy, scale = 1) {
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.moveTo(-90, 35); ctx.lineTo(80, 35);
+            ctx.quadraticCurveTo(105, 35, 112, 10); ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            roundRect(ctx, -75, -12, 145, 36, 16); ctx.fill();
+            ctx.restore();
+        }
+        function drawGiftBox(ctx, cx, cy, size, boxColor, ribbonColor) {
+            ctx.save(); ctx.translate(cx, cy);
+            ctx.fillStyle = boxColor; roundRect(ctx, -size / 2, -size / 2, size, size, 12); ctx.fill();
+            ctx.fillStyle = ribbonColor;
+            ctx.fillRect(-10, -size / 2, 20, size);
+            ctx.fillRect(-size / 2, -10, size, 20);
+            ctx.restore();
+        }
+        function drawSnowDrifts(ctx, W, H) {
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, H - 85);
+            ctx.quadraticCurveTo(W * 0.35, H - 135, W * 0.65, H - 80);
+            ctx.quadraticCurveTo(W * 0.85, H - 55, W, H - 95);
+            ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        }
+        function drawChristmasTree(ctx, cx, cy, scale = 1, candy = false) {
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(-18, 60, 36, 36);
+            [
+                { y: -25, w: 68, h: 70, c: candy ? '#dc2626' : '#16a34a' },
+                { y: 15, w: 94, h: 78, c: candy ? '#15803d' : '#15803d' },
+                { y: 56, w: 120, h: 82, c: candy ? '#dc2626' : '#166534' }
+            ].forEach(l => {
+                ctx.fillStyle = l.c; ctx.beginPath(); ctx.moveTo(0, l.y - l.h);
+                ctx.lineTo(-l.w, l.y + 12); ctx.lineTo(l.w, l.y + 12);
+                ctx.closePath(); ctx.fill();
+            });
+            drawStar(ctx, 0, -105, 5, 22, 10, '#fde047');
+            ctx.restore();
+        }
+        function drawBell(ctx, x, y, color, highlight) {
+            ctx.save(); ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(x, y - 14, 20, Math.PI, 0);
+            ctx.lineTo(x + 28, y + 24); ctx.lineTo(x - 28, y + 24);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = highlight;
+            ctx.beginPath(); ctx.arc(x, y + 26, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawWreath(ctx, cx, cy, r) {
+            ctx.save(); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 22;
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            [0, 1.5, 3.1, 4.7].forEach(a => {
+                ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 9, 0, Math.PI * 2); ctx.fill();
+            });
+            ctx.restore();
+        }
+        function drawCandle(ctx, cx, cy) {
+            ctx.save();
+            ctx.fillStyle = '#fef3c7'; roundRect(ctx, cx - 18, cy - 28, 36, 72, 8); ctx.fill();
+            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(cx, cy - 42, 11, 18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawCabinGlow(ctx, cx, cy) {
+            ctx.save();
+            const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 120);
+            g.addColorStop(0, 'rgba(253,186,116,0.55)'); g.addColorStop(1, 'rgba(253,186,116,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 120, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fed7aa'; roundRect(ctx, cx - 44, cy - 18, 88, 56, 10); ctx.fill();
+            ctx.fillStyle = '#9a3412'; ctx.beginPath();
+            ctx.moveTo(cx, cy - 60); ctx.lineTo(cx - 60, cy - 14); ctx.lineTo(cx + 60, cy - 14);
+            ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+        function drawCookie(ctx, cx, cy, r) {
+            ctx.save(); ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fffbeb'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, cy, r - 10, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+        }
+        function drawReindeerNose(ctx, cx, cy) {
+            ctx.save(); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.moveTo(cx - 35, cy - 10); ctx.lineTo(cx - 65, cy - 55);
+            ctx.moveTo(cx + 35, cy - 10); ctx.lineTo(cx + 65, cy - 55); ctx.stroke();
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(cx, cy + 12, 24, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawOrnamentBall(ctx, cx, cy, r, color) {
+            ctx.save(); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx, 52); ctx.lineTo(cx, cy - r); ctx.stroke();
+            ctx.fillStyle = color; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawHollySprig(ctx, cx, cy, scale = 1) {
+            ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+            ctx.fillStyle = '#166534';
+            ctx.beginPath();
+            ctx.ellipse(-28, 0, 22, 10, -0.45, 0, Math.PI * 2);
+            ctx.ellipse(28, 0, 22, 10, 0.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, 4, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawCrescentMoon(ctx, x, y, r, color) {
+            ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x + r * 0.38, y - r * 0.15, r * 0.85, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        function drawSnowflakeShape(ctx, cx, cy, radius, color) {
+            ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            for (let i = 0; i < 6; i++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -radius); ctx.stroke();
+            }
+            ctx.restore();
+        }
+        function drawSparkles(ctx, W, H, color, count) {
+            ctx.save();
+            for (let i = 0; i < count; i++) {
+                const x = (i * 197 + 85) % (W - 140) + 70;
+                const y = (i * 263 + 220) % (H - 360) + 180;
+                const r = (i % 3 === 0) ? 8 : 4.5;
+                ctx.globalAlpha = 0.22 + (i % 4) * 0.12;
+                drawStar(ctx, x, y, 4, r, r * 0.35, color);
+            }
+            ctx.restore();
+        }
+        function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+            let rot = Math.PI / 2 * 3;
+            const step = Math.PI / spikes;
+            ctx.beginPath(); ctx.moveTo(cx, cy - outerR);
+            for (let i = 0; i < spikes; i++) {
+                ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR); rot += step;
+                ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR); rot += step;
+            }
+            ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+        }
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '', currentY = y;
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+                    ctx.fillText(line.trim(), x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                } else { line = testLine; }
+            }
+            ctx.fillText(line.trim(), x, currentY);
+            return currentY;
+        }
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function downloadCard() {
+            try {
+                const canvas = document.getElementById('verseCanvas');
+                const a = document.createElement('a');
+                const safeName = (state.currentName || 'christmas').replace(/\s+/g, '_');
+                a.download = `christmas_verse_${safeName}.png`;
+                a.href = canvas.toDataURL('image/png');
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                showToast('تم حفظ الصورة (PNG)!');
+            } catch (e) {
+                showToast('اضغط مطوّلاً على الصورة لحفظها');
+            }
+        }
+
+        // ==========================================================
+        // 6. QR + رابط الإعدادات
+        // ==========================================================
+        function getShareUrl() {
+            const base = (document.getElementById('baseUrlInput').value ||
+                window.location.href.split('?')[0].split('#')[0]).trim();
+            const includeMeta = document.getElementById('includeMetaInQr').checked;
+            if (!includeMeta) return base;
+            try {
+                const payload = JSON.stringify({
+                    m: state.meetingName,
+                    c: state.churchName,
+                    v: state.verses
+                });
+                const b64 = btoa(unescape(encodeURIComponent(payload)));
+                return `${base}#cfg=${encodeURIComponent(b64)}`;
+            } catch (e) { return base; }
+        }
+
+        function renderSingleQR(showMsg = false) {
+            const container = document.getElementById('singleQrContainer');
+            const url = getShareUrl();
+            container.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: url, width: 240, height: 240,
+                    colorDark: '#166534', colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } else {
+                container.innerHTML = '<span class="text-xs text-red-700 font-bold">تعذّر تحميل QRCode</span>';
+            }
+            if (showMsg) showToast('تم تحديث الـ QR Code!');
+        }
+
+        function copyShareLink() {
+            const url = getShareUrl();
+            const ta = document.createElement('textarea');
+            ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+            showToast('تم نسخ الرابط!');
+        }
+
+        // ✅ زر توليد رابط كامل بكل الإعدادات
+        function generateFullConfigLink() {
+            const base = (document.getElementById('baseUrlInput').value ||
+                window.location.href.split('?')[0].split('#')[0]).trim();
+            const payload = JSON.stringify({
+                m: state.meetingName,
+                c: state.churchName,
+                v: state.verses
+            });
+            const b64 = btoa(unescape(encodeURIComponent(payload)));
+            const full = `${base}#cfg=${encodeURIComponent(b64)}`;
+
+            const ta = document.createElement('textarea');
+            ta.value = full; document.body.appendChild(ta); ta.select();
+            document.execCommand('copy'); document.body.removeChild(ta);
+
+            document.getElementById('baseUrlInput').value = full;
+            document.getElementById('includeMetaInQr').checked = true;
+            renderSingleQR(true);
+            showToast('تم نسخ الرابط الكامل! شاركه مع الشباب');
+        }
+
+        function downloadSingleQR() {
+            const container = document.getElementById('singleQrContainer');
+            const canvas = container.querySelector('canvas');
+            const img = container.querySelector('img');
+            const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+            if (!dataUrl) { showToast('تعذّر تحميل صورة الـ QR'); return; }
+            const a = document.createElement('a');
+            a.href = dataUrl; a.download = 'christmas_single_qr.png';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            showToast('تم تحميل الـ QR Code!');
+        }
+
+        // ==========================================================
+        // 7. التبويبات والإشعارات
+        // ==========================================================
+        function switchTab(tab) {
+            const viewCard = document.getElementById('viewCard');
+            const viewAdmin = document.getElementById('viewAdmin');
+            const btnCard = document.getElementById('tabCardBtn');
+            const btnAdmin = document.getElementById('tabAdminBtn');
+            if (tab === 'card') {
+                viewCard.classList.remove('hidden');
+                viewAdmin.classList.add('hidden');
+                btnCard.className = 'px-4 py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-red-700 to-red-600 text-white shadow-sm flex items-center gap-1.5';
+                btnAdmin.className = 'px-4 py-2 rounded-lg text-sm font-bold transition-all text-emerald-900 hover:bg-white/80 flex items-center gap-1.5';
+            } else {
+                viewCard.classList.add('hidden');
+                viewAdmin.classList.remove('hidden');
+                btnAdmin.className = 'px-4 py-2 rounded-lg text-sm font-bold transition-all bg-gradient-to-r from-emerald-800 to-emerald-700 text-white shadow-sm flex items-center gap-1.5';
+                btnCard.className = 'px-4 py-2 rounded-lg text-sm font-bold transition-all text-red-900 hover:bg-white/80 flex items-center gap-1.5';
+                renderSingleQR(false);
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { toast.classList.add('hidden'); }, 2800);
+        }
+    </script>
+</body>
+</html>
