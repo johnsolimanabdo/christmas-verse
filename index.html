@@ -60,6 +60,10 @@
         .tpl-strip::-webkit-scrollbar-track { background: #fef3c7; border-radius: 999px; }
         .tpl-strip::-webkit-scrollbar-thumb { background: #b91c1c; border-radius: 999px; }
 
+        /* ✅ إخفاء تبويب الأدمن افتراضياً */
+        #tabAdminBtn { display: none !important; }
+        body.admin-mode #tabAdminBtn { display: flex !important; }
+
         @media print {
             body { background: #ffffff !important; }
             #snowOverlay, .festive-stripe, header, footer, #viewCard,
@@ -340,7 +344,28 @@
             "إن كان الله معنا، فمن علينا؟ (رومية ٨: ٣١)",
             "كونوا أقوياء وتشجعوا، لا تخافوا ولا ترهبوا (تثنية ٣١: ٦)",
             "مبارك الآتي باسم الرب (مزمور ١١٨: ٢٦)",
-            "فرحاً أبتهج بالرب، تبتهج نفسي بإلهي (إشعياء ٦١: ١٠)"
+            "فرحاً أبتهج بالرب، تبتهج نفسي بإلهي (إشعياء ٦١: ١٠)",
+            "المزامير ٣٧: ٥ — سلِّمْ للرَّبِّ طريقَكَ واتَّكِلْ علَيهِ وهو يُجري",
+            "المزامير ٩٢: ٥ — ما أعظَمَ أعمالكَ يا رَبُّ! وأعمَقَ جِدًّا أفكارَكَ!",
+            "المزامير ١٣٩: ١٤ — أحمَدُكَ مِنْ أجلِ أنّي قد امتَزتُ عَجَبًا. عَجيبَةٌ هي أعمالُكَ، ونَفسي تعرِفُ ذلكَ يَقينًا.",
+            "إرميا ١: ٥ — قَبلَما صَوَّرتُكَ في البَطنِ عَرَفتُكَ، وقَبلَما خرجتَ مِنَ الرَّحِمِ قَدَّستُكَ.",
+            "متى ٢٤: ٤٢ — اِسهَروا إذًا لأنَّكُمْ لا تعلَمونَ في أيَّةِ ساعَةٍ يأتي رَبُّكُمْ.",
+            "نشيد الأنشاد ٧: ١٠ — أنا لحَبيبي، وإلَيَّ اشتياقُهُ.",
+            "الرؤيا ٢١: ٤ — وسَيَمسَحُ اللهُ كُلَّ دَمعَةٍ مِنْ عُيونِهِمْ، والموتُ لا يكونُ في ما بَعدُ، ولا يكونُ حُزنٌ ولا صُراخٌ ولا وجَعٌ في ما بَعدُ، لأنَّ الأُمورَ الأولَى قد مَضَتْ.",
+            "كولوسي ٣: ١ — فإنْ كنتُم قد قُمتُمْ مع المَسيحِ فاطلُبوا ما فوقُ، حَيثُ المَسيحُ جالِسٌ عن يَمينِ اللهِ.",
+            "تسالونيكي الثانية ٣: ٣ — أمينٌ هو الرَّبُّ الّذي سيُثَبِّتُكُمْ ويَحفَظُكُمْ مِنَ الشِّرّيرِ.",
+            "يوحنا الأولى ٥: ١٥ — وإنْ كُنّا نَعلَمُ أنَّهُ مَهما طَلَبنا يَسمَعُ لنا، نَعلَمُ أنَّ لنا الطَّلَباتِ الّتي طَلَبناها مِنهُ.",
+            "المزامير ١١٩: ١٥١ — قريبٌ أنتَ يا رَبُّ، وكُلُّ وصاياكَ حَقٌّ.",
+            "المزامير ١١٥: ١ — ليس لنا يا رَبُّ ليس لنا، لكن لاسمِكَ أعطِ مَجدًا، مِنْ أجلِ رَحمَتِكَ مِنْ أجلِ أمانَتِكَ.",
+            "المزامير ١٠٣: ٨ — الرَّبُّ رحيمٌ ورَؤوفٌ، طَويلُ الرّوحِ وكثيرُ الرَّحمَةِ.",
+            "المزامير ١٠٣: ١٠ — لم يَصنَعْ معنا حَسَبَ خطايانا، ولَمْ يُجازِنا حَسَبَ آثامِنا.",
+            "المزامير ٣٦: ٩ — لأنَّ عِندَكَ يَنبوعَ الحياةِ. بنورِكَ نَرَى نورًا.",
+            "الأمثال ٣: ٢٦ — لأنَّ الرَّبَّ يكونُ مُعتَمَدَكَ، ويَصونُ رِجلكَ مِنْ أنْ تؤخَذَ.",
+            "المزامير ٦٥: ٤ — طوبَى للّذي تختارُهُ وتُقَرِّبُهُ ليَسكُنَ في ديارِكَ. لَنَشبَعَنَّ مِنْ خَيرِ بَيتِكَ، قُدسِ هَيكلِكَ.",
+            "التثنية ٢٨: ٨ — يأمُرُ لكَ الرَّبُّ بالبَرَكَةِ في خَزائنِكَ وفي كُلِّ ما تمتَدُّ إليهِ يَدُكَ، ويُبارِكُكَ في الأرضِ الّتي يُعطيكَ الرَّبُّ إلهُكَ.",
+            "صفنيا ٣: ١٧ — الرَّبُّ إلهُكِ في وسَطِكِ جَبّارٌ. يُخَلِّصُ. يَبتَهِجُ بكِ فرَحًا. يَسكُتُ في مَحَبَّتِهِ. يَبتَهِجُ بكِ بترَنُّمٍ.",
+            "المزامير ١٧: ٨ — احفَظني مِثلَ حَدَقَةِ العَينِ. بظِلِّ جَناحَيكَ استُرني",
+            "يوحنا ١٦: ٢٤ — إلَى الآنَ لم تطلُبوا شَيئًا باسمي. اُطلُبوا تأخُذوا، ليكونَ فرَحُكُمْ كامِلًا."
         ];
 
         const STORAGE_VERSES_KEY = 'christmas_verses_list_v2';
@@ -374,8 +399,8 @@
 
         let state = {
             verses: [],
-            meetingName: 'اجتماع الشباب',
-            churchName: 'كنيسة الميلاد',
+            meetingName: 'اجتماع اسرة داود النبى الجامعية',
+            churchName: 'كنيسة السيدة العذراء والشهيد مارمينا',
             currentName: '',
             currentVerse: '',
             currentTemplate: 0,
@@ -383,15 +408,25 @@
         };
 
         // ==========================================================
-        // 3. التهيئة — الترتيب مهم: config.json أولاً ثم #cfg ثم localStorage
+        // 3. التهيئة
         // ==========================================================
         window.addEventListener('DOMContentLoaded', async () => {
+            // ✅ فحص وضع الأدمن أولاً
+            const isAdmin = checkAdminMode();
+            if (isAdmin) {
+                document.body.classList.add('admin-mode');
+            } else {
+                document.getElementById('tabAdminBtn').style.display = 'none';
+                document.getElementById('viewAdmin').classList.add('hidden');
+                document.getElementById('viewCard').classList.remove('hidden');
+            }
+
             lucide.createIcons();
             createSnowfall();
             loadMetaFromStorage();
             loadVersesFromStorage();
-            await loadRemoteConfig();      // ✅ الأولوية القصوى: config.json
-            applyUrlConfigIfPresent();     // ✅ ثم #cfg في الرابط
+            await loadRemoteConfig();
+            applyUrlConfigIfPresent();
             syncMetaUI();
             buildTemplateBrowser();
 
@@ -407,7 +442,13 @@
             }
         });
 
-        // ✅ تحميل الإعدادات من config.json (لو موجود بجانب الصفحة)
+        // ✅ فحص وضع الأدمن
+        function checkAdminMode() {
+            const params = new URLSearchParams(window.location.search);
+            const hash = window.location.hash || '';
+            return params.get('admin') === '1' || hash === '#admin' || hash.startsWith('#admin');
+        }
+
         async function loadRemoteConfig() {
             try {
                 const res = await fetch('./config.json?_=' + Date.now(), { cache: 'no-store' });
@@ -453,7 +494,6 @@
             } catch (e) {}
         }
 
-        // ✅ دعم #cfg مع الآيات
         function applyUrlConfigIfPresent() {
             const hash = window.location.hash || '';
             if (hash.startsWith('#cfg=')) {
@@ -975,7 +1015,6 @@
             showToast('تم نسخ الرابط!');
         }
 
-        // ✅ زر توليد رابط كامل بكل الإعدادات
         function generateFullConfigLink() {
             const base = (document.getElementById('baseUrlInput').value ||
                 window.location.href.split('?')[0].split('#')[0]).trim();
@@ -1013,6 +1052,10 @@
         // 7. التبويبات والإشعارات
         // ==========================================================
         function switchTab(tab) {
+            if (tab === 'admin' && !document.body.classList.contains('admin-mode')) {
+                showToast('⚠️ لوحة التحكم متاحة للمنظم فقط');
+                return;
+            }
             const viewCard = document.getElementById('viewCard');
             const viewAdmin = document.getElementById('viewAdmin');
             const btnCard = document.getElementById('tabCardBtn');
